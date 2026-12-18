@@ -1,0 +1,66 @@
+experiment_id: E02_yolo11n_img800
+status: proposed_not_run
+research_question: Increase input image size only to test small-object detail; preserve
+  batch and all other baseline settings.
+model_checkpoint: ${YOLO11N_PRETRAINED}
+output_project: ${PHASE2_OUTPUT_DIR}
+output_name: E02_yolo11n_img800
+training_args:
+  task: detect
+  mode: train
+  data: ${ARIAPLBUD_DATA_YAML}
+  epochs: 50
+  patience: 15
+  batch: 16
+  imgsz: 800
+  device: mps
+  workers: 0
+  pretrained: true
+  optimizer: AdamW
+  lr0: 0.001
+  lrf: 0.01
+  momentum: 0.9
+  weight_decay: 0.0005
+  warmup_epochs: 3.0
+  warmup_momentum: 0.8
+  warmup_bias_lr: 0.0
+  seed: 42
+  deterministic: true
+  amp: true
+  cache: false
+  fraction: 1.0
+  plots: true
+  val: true
+  split: val
+  iou: 0.7
+  max_det: 300
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+  degrees: 0.0
+  translate: 0.1
+  scale: 0.5
+  shear: 0.0
+  perspective: 0.0
+  flipud: 0.0
+  fliplr: 0.5
+  bgr: 0.0
+  mosaic: 1.0
+  mixup: 0.0
+  cutmix: 0.0
+  copy_paste: 0.0
+  copy_paste_mode: flip
+  auto_augment: randaugment
+  erasing: 0.4
+  close_mosaic: 10
+  cls_remap: true
+evaluation_protocol:
+  split: val
+  imgsz: 800
+  batch: 16
+  device: mps
+  conf: 0.001
+  iou: 0.7
+  max_det: 300
+  plots: true
+  test_split_used_for_selection: false

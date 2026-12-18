@@ -1,0 +1,4 @@
+experiment_id,status,single_primary_change,model,imgsz,epochs,batch,validation_results,per_class_results,training_time_seconds,observations
+E00_yolo11n_reproduction,completed,none; reproducibility check,YOLO11n,640,50,16,,,,Initially proposed_not_run; subsequently completed for 50 epochs, followed by one final evaluation of the frozen checkpoint on the independent test split.
+E01_yolo11n_75epochs,proposed_not_run,epochs: 50 to 75,YOLO11n,640,75,16,,,,Increase maximum duration only; keep all baseline settings unchanged.
+E02_yolo11n_img800,proposed_not_run,imgsz: 640 to 800,YOLO11n,800,50,16,,,,Increase input image size only to test small-object detail; preserve batch and all other baseline settings.

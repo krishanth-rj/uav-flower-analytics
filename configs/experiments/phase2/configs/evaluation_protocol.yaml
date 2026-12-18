@@ -1,0 +1,23 @@
+status: proposed
+split: val only until model selection is frozen
+dataset_yaml: ${ARIAPLBUD_DATA_YAML}
+split_plan_csv: ${ARIAPLBUD_SPLIT_PLAN}
+confidence_for_standard_val_metrics: 0.001
+iou: 0.7
+max_det: 300
+image_size: match experiment config
+batch: 16
+device: mps
+report:
+- precision
+- recall
+- mAP50
+- mAP50-95
+- per-class precision
+- per-class recall
+- per-class AP50
+- per-class AP50-95
+- confusion matrix
+- PR curves
+test_split_policy: Do not use test until experiment selection and validation tuning
+  are complete; evaluate frozen final model once.

@@ -1,26 +1,79 @@
-# Python
+# Python environments and generated interpreter/tool caches
 .venv/
+venv/
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
-# macOS
+# macOS and editor state
 .DS_Store
-
-# VS Code
 .vscode/
 
-# Training outputs
-runs/
+# Local datasets and generated data (research configs/docs remain trackable)
+/data/raw/
+/data/processed/
+/datasets/
 
-# Datasets
-data/raw/
-data/processed/
-
-# Model weights
+# Training runs, checkpoints, and exported model binaries
+/runs/
+/outputs/
+/wandb/
+/mlruns/
+/lightning_logs/
+/checkpoints/
+/weights/
 *.pt
+*.pth
+*.onnx
+*.ckpt
+*.safetensors
+*.engine
+*.torchscript
+*.weights
+*.tflite
 
-# Logs
+# Local environment files, credentials, and private keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.secret
+*.credentials
+*.token
+*credential*
+*secret*
+*token*
+*_credentials.*
+*_secret.*
+*_token.*
+id_rsa
+id_ed25519
+id_ecdsa
+id_dsa
+credentials.json
+secrets.json
+.ssh/
+
+# Common local model/data caches and generated prediction outputs
+.cache/
+.ultralytics/
+/predictions/
+/inference/
+/logs/
 *.log
 
-# Results
-results/
+# Generated result files; explicitly allow curated, small examples
+/results/*
+!/results/sample_visualizations/
+!/results/sample_visualizations/**
+
+# Temporary/editor swap files
+*.tmp
+*.swp

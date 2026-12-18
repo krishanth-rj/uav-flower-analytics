@@ -1,169 +1,29 @@
-# UAV Flower Analytics
+# UAV-Based Flower Developmental Stage Detection and Spatial Bloom Analytics
 
-UAV Flower Analytics is a research-oriented Python project for segmenting
-flowers and buds in aerial imagery, summarising detections, and mapping flower
-density across an image. It uses an Ultralytics YOLO segmentation model trained
-on two classes:
+This repository documents and preserves code from an earlier flower/bud segmentation prototype and the research records for the current AriAplBud project. The active research task is six-class object detection of flower developmental stages in UAV imagery.
 
-- `bud`
-- `flower`
+## Current research dataset
 
-The repository is structured so that prediction, analysis, spatial extraction,
-density calculation, and visualization can be reused independently.
+The AriAplBud dataset is maintained outside this Git repository at `/Users/krishanth/uav-datasets/ariaplbud`. Its group-aware split plan and generated YOLO dataset configuration are also external. The audited split contains 6,120 images: 4,897 train, 611 validation, and 612 test. The split uses seed 42 and keeps audited source groups within one split. Class IDs are `0 tip`, `1 half-inch_green`, `2 tight_cluster`, `3 pink`, `4 bloom`, and `5 petal_fall`.
 
-## Quick start
+Dataset files, model checkpoints, training runs, predictions, and evaluation artifacts are intentionally kept outside this repository. See [dataset documentation](docs/dataset/ariaplbud.md) for provenance and limitations.
 
-This project requires Python 3.10 or newer.
+## Current implementation status
 
-```bash
-git clone <repository-url>
-cd uav-flower-analytics
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
+The files under [`archive/legacy_segmentation/`](archive/legacy_segmentation/) preserve the previous two-class `bud` / `flower` segmentation project. They are archived for provenance and are not an implementation of the current AriAplBud detector. A minimal reproducible launcher for individual configured YOLO detection experiments is now available at [`scripts/train_experiment.py`](scripts/train_experiment.py), with validation and overwrite safeguards in `src/training/`. The repository still has no separate spatial bloom analytics implementation. The Phase 2 YAML files under [`configs/experiments/phase2/`](configs/experiments/phase2/) are research records consumed by this launcher, not standalone Ultralytics configuration files.
 
-Run the complete workflow on an image:
+## Baseline and research status
 
-```bash
-python3 src/demo.py data/raw/test_images/garden.jpg
-```
+The completed E00 YOLO11n group-aware run and its final test evaluation are stored outside this repository. The reported test metrics are precision 0.598, recall 0.644, mAP@50 0.636, and mAP@50–95 0.338; validation metrics are precision 0.619, recall 0.607, mAP@50 0.632, and mAP@50–95 0.332. These are results from one completed run, not evidence of repeated-run variability or broad generalization. Reproducing the run requires the external dataset and the recorded software/device context. See [methodology and evaluation protocol](docs/methodology/split_and_evaluation.md).
 
-This writes the annotated prediction using the input filename and saves the
-density heatmap to `results/density_heatmap.png`. The command also prints a
-summary of flower, bud, and total-detection counts.
+A 28-image validation review generated provisional AI-assisted visual verdicts. No annotation corrections were confirmed, and original labels were preserved. This curated review is not a dataset-wide error-rate estimate; see [annotation review status](docs/research/annotation_review_status.md).
 
-## Model and data requirements
+## Phase 2
 
-Inference expects the trained weights at:
+Three controlled experiments are documented: a configuration-level YOLO11n baseline reproduction, a longer training duration, and a larger image size. E00 is completed: its saved metadata records 50 training epochs, and its frozen checkpoint received one independent final test evaluation. E00 is not a strict or bitwise reproduction. The original baseline used `optimizer=auto`; saved arguments, checkpoint version 8.4.106, implementation behavior, and LR history support an AdamW reconstruction. E01 and full E02 remain proposed and have not been run. A separate three-epoch 800-pixel E02 feasibility benchmark completed; it is not a full experiment or research result. Experiment configs use environment-style path placeholders and preserve validation-only model selection. See [Phase 2 plan](docs/experiments/phase2.md) and the config records. No claim of unseen-date generalization is made: all audited date folders are represented across the splits.
 
-```text
-runs/segment/models/training/flower_segmentation/weights/best.pt
-```
+## Repository and external artifacts
 
-The dataset and model artifacts are intentionally ignored by Git because they
-are large. Obtain or generate them before running inference. The expected
-dataset layout is compatible with Ultralytics segmentation:
+The external legacy archive at `/Users/krishanth/uav-datasets/legacy_flower_segmentation_archive/` holds checksum-verified copies of the removed ignored dataset, weights, runs, and generated outputs. Its manifest records archived file paths, sizes, and SHA-256 hashes. The current AriAplBud data and checkpoints have not been copied into this repository.
 
-```text
-data/raw/flower_dataset/
-├── data.yaml
-├── train/
-│   ├── images/
-│   └── labels/
-├── valid/
-│   ├── images/
-│   └── labels/
-└── test/
-    ├── images/
-    └── labels/
-```
-
-Labels are YOLO segmentation polygons with normalized coordinates. The
-included `data.yaml` names the classes `bud` and `flower`.
-
-## Project workflow
-
-```text
-input image
-    │
-    ▼
-predict.py ──► Ultralytics Results
-                  │
-       ┌──────────┴──────────┐
-       ▼                     ▼
- analyze.py              spatial.py
-       │                     │
-       ▼                     ▼
- summary statistics     per-object positions
-                              │
-                              ▼
-                         heatmap.py
-                              │
-                              ▼
-                         visualize.py
-```
-
-The `demo.py` script orchestrates this workflow without duplicating the logic
-in these modules.
-
-## Modules
-
-| Module | Purpose |
-| --- | --- |
-| `src/predict.py` | Loads the trained YOLO model, validates an image path, runs segmentation, and saves an annotated prediction. |
-| `src/analyze.py` | Produces detection counts, per-class confidence values and averages, and original image dimensions from a `Results` object. |
-| `src/spatial.py` | Converts every detection into class, confidence, original-pixel box geometry, and mask polygon data. |
-| `src/heatmap.py` | Bins spatial detections into a density grid. Buds are excluded from the flower-density grid. |
-| `src/visualize.py` | Renders a supplied density matrix with Matplotlib. |
-| `src/test_heatmap.py` | Runs inference and prints an 8×8 density grid for one image. |
-| `src/demo.py` | Runs the complete prediction, analysis, density, and heatmap workflow. |
-
-## Common commands
-
-Run only segmentation inference and save the annotated image:
-
-```bash
-python3 src/predict.py data/raw/test_images/garden.jpg
-```
-
-Print the 8×8 density grid without rendering a figure:
-
-```bash
-python3 src/test_heatmap.py data/raw/test_images/garden.jpg
-```
-
-Run the same scripts as Python modules if preferred:
-
-```bash
-python3 -m src.demo data/raw/test_images/garden.jpg
-```
-
-## Reusing the modules
-
-The core functions operate on in-memory objects, which makes them suitable for
-notebooks, batch jobs, or future services:
-
-```python
-from pathlib import Path
-
-from src.predict import load_model, predict_image
-from src.analyze import analyze_predictions
-from src.spatial import extract_spatial_data
-from src.heatmap import generate_density_grid
-
-image_path = Path("data/raw/test_images/garden.jpg")
-result = predict_image(load_model(), image_path)
-
-summary = analyze_predictions(result)
-spatial_data = extract_spatial_data(result)
-height, width = result.orig_shape
-density_grid = generate_density_grid(spatial_data, width, height, grid_size=8)
-```
-
-The `src.` imports work when the notebook or Python process starts from the
-repository root. For notebooks launched elsewhere, add the repository root to
-the Python path first.
-
-## Outputs
-
-Generated outputs are written to `results/`:
-
-- Annotated prediction: `results/<input-image-filename>`
-- Density heatmap: `results/density_heatmap.png`
-
-Keep generated images and model weights out of commits unless there is a
-deliberate artifact-versioning process for the project.
-
-## Development notes
-
-- Keep prediction, analysis, spatial, density, and plotting responsibilities
-  separate. Extend the relevant module instead of duplicating its logic in a
-  command-line script.
-- Use `pathlib.Path` for project paths and keep reusable functions independent
-  of command-line parsing and filesystem access where possible.
-- Preserve the `bud` and `flower` class names used by the trained model and
-  dataset configuration.
-- Add tests or small reproducible scripts when changing data transformations,
-  coordinate conventions, or density-grid behavior.
+The launcher trains only the selected experiment and performs Ultralytics' configured validation during training; it blocks test-split use for training and model selection. It writes runs to unique output directories and records resolved config, software/device metadata, logs, and epoch timing. It does not yet implement the project's spatial bloom analytics. See the Phase 2 README for local setup and commands. Do not treat the archived legacy code as the current six-class pipeline.
